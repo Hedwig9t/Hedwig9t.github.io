@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060a0e" />
+    <meta
+      name="description"
+      content="圣诞夜小镇：一个只在雪夜开门的复古小镇——广场右侧有旋转木马，街角有 Café Nocturne；推门进店，是另一幕可以点歌的音乐咖啡厅。"
+    />
+    <title>圣诞夜小镇 · 夜游 — 音乐咖啡厅</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1b17'/%3E%3Cpath d='M32 9l6.4 15.7L54 26.3 41.7 37l3.7 17L32 45.1 18.6 54l3.7-17L10 26.3l15.6-1.6z' fill='%23c9a35c'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-BCmKysee.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-IFJgTKEI.css">
+  </head>
+  <body class="is-loading">
+    <div id="app">
+      <canvas id="world" aria-label="圣诞夜小镇：雪夜小镇与音乐咖啡厅三维场景"></canvas>
+
+      <div class="screen-fx" aria-hidden="true">
+        <div class="screen-fx__vignette"></div>
+        <div class="screen-fx__warm"></div>
+        <div class="screen-fx__grain"></div>
+      </div>
+
+      <div id="hotspots" class="hotspots" aria-label="可点歌的位置"></div>
+
+      <!-- world-projected door portal label -->
+      <button id="portal" class="portal" type="button" aria-label="推开咖啡厅的门">
+        <span class="portal__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19">
+            <path d="M5 20V5.5A1.5 1.5 0 016.5 4h8A1.5 1.5 0 0116 5.5V20M3 20h18M14 12h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="portal__text">
+          <span class="portal__title" id="portalTitle">推开咖啡厅的门</span>
+          <span class="portal__sub" id="portalSub">CAFÉ NOCTURNE · ENTRER</span>
+        </span>
+        <span class="portal__arrow" aria-hidden="true">→</span>
+      </button>
+
+      <!-- proximity door prompt -->
+      <button id="doorPrompt" class="door-prompt" type="button">
+        <kbd>E</kbd>
+        <span id="doorPromptText">推门进入咖啡厅</span>
+      </button>
+
+      <!-- ============================== HUD ============================== -->
+      <div id="hud" class="hud" aria-hidden="true">
+        <header class="hud__top">
+          <div class="brand" aria-label="Théâtre Nocturne">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="34" height="34">
+                <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" opacity=".55" />
+                <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width=".6" opacity=".4" />
+                <path
+                  d="M32 11l5.5 13.8L51 26.3 40.4 35.4l3.2 14.5L32 42l-11.6 7.9 3.2-14.5L13 26.3l13.5-1.5z"
+                  fill="currentColor"
+                  opacity=".9"
+                />
+              </svg>
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">THÉÂTRE NOCTURNE</span>
+              <span class="brand__sub" id="brandAct">第一幕 · 雪夜小镇</span>
+            </span>
+          </div>
+
+          <nav class="hud__nav" aria-label="剧场服务">
+            <button id="btnSongbook" class="nav-btn" type="button" data-action="songbook" aria-label="打开曲目单">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M9 18V5l10-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm10-2a3 3 0 11-6 0 3 3 0 016 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>曲目单</span>
+            </button>
+            <button id="btnNotes" class="nav-btn" type="button" data-action="notes" aria-label="打开布景手记">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2V4zm3 4h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>布景手记</span>
+            </button>
+            <button id="btnSound" class="nav-btn nav-btn--icon" type="button" aria-pressed="false" aria-label="静音">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 9v6h3l5 4V5L7 9H4zm12 1.2a4 4 0 010 5.6M18.6 7.4a8 8 0 010 9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 9v6h3l5 4V5L7 9H4zm12.5 1.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="sr-only">声音</span>
+            </button>
+            <button id="btnHelp" class="nav-btn nav-btn--icon" type="button" aria-label="操作说明">
+              <span class="nav-btn__q">?</span>
+            </button>
+          </nav>
+        </header>
+
+        <div class="hud__act-label">
+          <span class="hud__act-num" id="hudActNum">I</span>
+          <span class="hud__act-line"></span>
+          <span class="hud__act-name" id="hudActName">雪夜小镇</span>
+        </div>
+
+        <div class="hud__bottom">
+          <button id="doorBtn" class="door-btn" type="button" aria-label="推开咖啡厅的门">
+            <span class="door-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M5 20V5.5A1.5 1.5 0 016.5 4h8A1.5 1.5 0 0116 5.5V20M3 20h18M14 12h.01" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="door-btn__text">
+              <span class="door-btn__small" id="doorBtnSmall">POUSSER LA PORTE</span>
+              <span class="door-btn__title" id="doorBtnTitle">推门进咖啡厅</span>
+              <span class="door-btn__sub" id="doorBtnSub">CAFÉ NOCTURNE · ENTRER</span>
+            </span>
+            <span class="door-btn__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="rideBtn" class="ride-btn" type="button" aria-label="骑上旋转木马，播放 Cardigan" aria-pressed="false">
+            <span class="ride-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M12 3l2.2 2.6h-4.4L12 3zM12 5.6V20M8 20h8M7 9.6h10M8.2 9.6c1.3 1.6 2.6 2.4 3.8 2.4s2.5-.8 3.8-2.4M9 12.6l-2.2 2M15 12.6l2.2 2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="ride-btn__text">
+              <span class="ride-btn__small" id="rideBtnSmall">CARROUSEL · CARDIGAN</span>
+              <span class="ride-btn__title" id="rideBtnTitle">骑上旋转木马</span>
+            </span>
+            <span class="ride-btn__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="sitBtn" class="ride-btn sit-btn" type="button" aria-label="在窗边卡座坐下，播放雪花" aria-pressed="false">
+            <span class="ride-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M7 20v-6M17 20v-6M5 14h14M7 14V8.5A2.5 2.5 0 019.5 6h5A2.5 2.5 0 0117 8.5V14M9 14V9.5A1.5 1.5 0 0110.5 8h3A1.5 1.5 0 0115 9.5V14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="ride-btn__text">
+              <span class="ride-btn__small" id="sitBtnSmall">S'ASSEOIR · 窗边卡座</span>
+              <span class="ride-btn__title" id="sitBtnTitle">在「窗边卡座」坐下</span>
+            </span>
+            <span class="ride-btn__arrow" aria-hidden="true">→</span>
+          </button>
+
+          <div class="hints" aria-hidden="true">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走</span>
+            <span class="hints__sep">·</span>
+            <span>按住拖动 环顾</span>
+            <span class="hints__sep">·</span>
+            <span><kbd>E</kbd> 推门 / 入座</span>
+            <span class="hints__sep">·</span>
+            <span id="hintsSongs"><kbd>1</kbd> 旋转木马</span>
+            <span class="hints__sep">·</span>
+            <span><kbd>M</kbd> 声音</span>
+          </div>
+
+          <!-- now playing, in both acts -->
+          <aside id="nowPlaying" class="now-playing" aria-live="polite">
+            <div class="np__empty">
+              <span class="np__empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22">
+                  <path d="M9 18V5l10-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm10-2a3 3 0 11-6 0 3 3 0 016 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="np__empty-text">
+                <span class="np__empty-title" id="npEmptyTitle">去街角，点一支木马上的歌</span>
+                <span class="np__empty-sub" id="npEmptySub">广场右侧的旋转木马</span>
+              </span>
+            </div>
+
+            <div class="np__content">
+              <div class="np__disc" aria-hidden="true">
+                <span class="np__disc-grooves"></span>
+                <span class="np__disc-label">
+                  <svg viewBox="0 0 64 64" width="32" height="32">
+                    <path
+                      d="M32 8l6.2 15.1L54 24.6 41.7 35.5l3.7 16.7L32 43.6 18.6 52.2l3.7-16.7L10 24.6l15.8-1.5z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
+              </div>
+              <div class="np__main">
+                <div class="np__eyebrow">
+                  <span class="np__now" id="npNow">NOW PLAYING</span>
+                  <span class="np__seat" id="npSeat">01 · 窗边卡座</span>
+                </div>
+                <div class="np__title-row">
+                  <h3 class="np__title" id="npTitle">糖梅仙子之舞</h3>
+                  <span class="np__badge" id="npBadge">DEMO</span>
+                </div>
+                <p class="np__en" id="npTitleEn">Dance of the Sugar Plum Fairy</p>
+                <p class="np__credit" id="npCredit">P. I. Tchaikovsky · The Nutcracker, Op. 71</p>
+                <p class="np__note" id="npNote"></p>
+                <div class="np__progress">
+                  <div class="np__bar"><i id="npBar"></i></div>
+                  <div class="np__meta">
+                    <span id="npTime">0:00 / 0:26</span>
+                    <span id="npTag">CELESTA</span>
+                  </div>
+                </div>
+                <div class="np__controls">
+                  <button id="npToggle" class="np__play" type="button" aria-label="暂停">
+                    <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                      <path d="M8 4.5l11 7.5-11 7.5z" fill="currentColor"/>
+                    </svg>
+                  </button>
+                  <button id="npStop" class="np__stop" type="button">停止</button>
+                  <label class="np__vol">
+                    <span class="sr-only">音量</span>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M4 9v6h3l5 4V5L7 9H4zm12 1.2a4 4 0 010 5.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <input id="npVolume" type="range" min="0" max="100" value="78" aria-label="音量" />
+                  </label>
+                  <span class="np__seat-descriptor" id="npDescriptor">靠窗 · 双人位</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ============================== ACT CARD ============================== -->
+      <div id="actCard" class="act-card" aria-hidden="true">
+        <div class="act-card__rule"></div>
+        <p class="act-card__kicker">
+          <span id="actCardKicker">第一幕</span>
+          <span class="act-card__dot">·</span>
+          <span id="actCardKickerEn">ACTE I</span>
+        </p>
+        <h2 class="act-card__title" id="actCardTitle">雪夜小镇</h2>
+        <p class="act-card__script" id="actCardScript">Le Vieux Bourg</p>
+        <p class="act-card__line" id="actCardLine">雪落在鹅卵石上，街角的咖啡厅还亮着灯。</p>
+      </div>
+
+      <!-- ============================== GATE ============================== -->
+      <section id="gate" class="gate" aria-label="开场">
+        <div class="gate__top">
+          <div class="gate__brand">
+            <span class="gate__mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="42" height="42">
+                <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" opacity=".6" />
+                <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width=".6" opacity=".4" />
+                <path d="M32 9l6 14.5 15.5 1.4-11.8 10.4 3.5 15.3L32 43.1l-13.2 7.5 3.5-15.3L10.5 24.9 26 23.5z" fill="currentColor" opacity=".9" />
+              </svg>
+            </span>
+            <span class="gate__brand-text">
+              <span class="gate__brand-name">THÉÂTRE NOCTURNE</span>
+              <span class="gate__brand-sub">雪 · 夜 · 小 · 镇</span>
+            </span>
+          </div>
+          <div class="gate__meta">
+            <span>SAISON D’HIVER · MMXXVI</span>
+            <span>圣诞夜特别场 · 第 001 夜</span>
+          </div>
+        </div>
+
+        <div class="gate__content">
+          <p class="gate__eyebrow">
+            <span class="gate__eyebrow-line"></span>
+            <span>UNE FÊTE EN DEUX ACTES</span>
+            <span class="gate__eyebrow-line"></span>
+          </p>
+          <p class="gate__presents">THÉÂTRE NOCTURNE 呈献</p>
+          <h1 class="gate__title">
+            <span class="gate__cn">圣诞夜小镇</span>
+            <span class="gate__script">Nocturne</span>
+          </h1>
+          <p class="gate__sub">夜游 <span>·</span> 音乐咖啡厅</p>
+          <p class="gate__desc">
+            午夜十二点，雪落在旧城广场。<br />
+            旋转木马在街角亮着灯，咖啡厅还留着半扇门。
+          </p>
+          <div class="gate__actions">
+            <button id="enterBtn" class="btn-enter" type="button">
+              <span class="btn-enter__icon" aria-hidden="true">✦</span>
+              <span class="btn-enter__text">
+                <span class="btn-enter__cn">走进雪夜小镇</span>
+                <span class="btn-enter__fr">Pousser la porte</span>
+              </span>
+              <span class="btn-enter__arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="gate__note">建议佩戴耳机 · 点击后开启声音</p>
+          </div>
+        </div>
+
+        <div class="gate__footer">
+          <div class="gate__acts">
+            <span class="gate__act"><em>I</em> 雪夜小镇</span>
+            <span class="gate__act-sep"></span>
+            <span class="gate__act"><em>II</em> 音乐咖啡厅</span>
+          </div>
+          <div class="gate__credit">
+            <span>A WALKING SIMULATOR IN TWO ACTS</span>
+            <span>THREE.JS · 实时渲染</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== SCREENS ============================== -->
+      <!-- warm-to-black threshold used only while passing through a door -->
+      <div id="threshold" class="threshold" aria-hidden="true"></div>
+
+      <div id="scrim" class="scrim"></div>
+
+      <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+        <div class="drawer__head">
+          <div>
+            <p class="drawer__kicker" id="drawerKicker">LE RÉPERTOIRE</p>
+            <h2 class="drawer__title" id="drawerTitle">曲目单</h2>
+          </div>
+          <button id="drawerClose" class="icon-btn" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="drawer__body">
+          <section class="drawer__panel" data-panel="songbook">
+            <p class="drawer__intro" id="songbookIntro">
+              六处点歌位：一处街角旋转木马，五处咖啡厅座位。推门换景，歌也换一幕。<br />
+              咖啡厅里点一行「入座」，镜头会落到那张座位的坐下视角并开始播放；已入座时按 <kbd>2</kbd>–<kbd>6</kbd> 可直接换座。
+            </p>
+            <div id="songList" class="song-list"></div>
+            <div class="drawer__foot">
+              <p class="drawer__note" id="songbookNote"></p>
+              <p class="drawer__tiny">
+                替换真实歌曲：将音频放入 <code>public/audio/</code>，在 <code>src/config.js</code> 的
+                <code>SONGS</code> 中填写 <code>src: 'audio/文件名.mp3'</code>。
+              </p>
+            </div>
+          </section>
+
+          <section class="drawer__panel" data-panel="notes">
+            <p class="drawer__intro drawer__intro--lead">
+              这不是对某一段视频的复刻，而是以参考视频第一幕的色调与空间关系为起点，
+              用 Blender 搭建的雪夜小镇，以及镇上那间亮着灯的音乐咖啡厅；再由 Three.js 在浏览器里实时呈现。
+            </p>
+
+            <article class="note-block">
+              <h3><span>01</span> 向参考视频的第一幕靠近</h3>
+              <p>
+                参考视频的开场是一座被雪覆盖的旧城广场：正中是带绿色穹顶的 Grand Théâtre，
+                树前有冰场，街角有旋转木马，两侧是亮着暖窗的联排店铺与条纹遮阳篷。
+                本幕把同一套空间关系搬进可步行的三维场景：大剧院居中，冰场与近九米的冷杉在前，
+                旋转木马退到广场右侧，成为一处环境装置，而不是舞台中央的主角。
+                几何、材质与灯光在 Blender 4.5（Cycles）里搭建并离线渲染，再导出为 GLB 供浏览器实时加载。
+              </p>
+            </article>
+
+            <article class="note-block">
+              <h3><span>02</span> 胡桃夹子母题</h3>
+              <p>
+                1892 年首演的《胡桃夹子》把圣诞夜、午夜钟声、玩具士兵与糖果王国放在同一条故事线上。
+                冰场上有穿大衣的溜冰人，树下堆着礼盒，咖啡厅门口站着两尊胡桃夹子哨兵；
+                旋转木马不再是主布景，只是街角一盏会转的灯；走近木马按 <kbd>E</kbd> 或点底部按钮，可以骑上去听 Nancy Kwai 的《Cardigan》。
+              </p>
+            </article>
+
+            <article class="note-block">
+              <h3><span>03</span> 复古美陈的五个层次</h3>
+              <ul>
+                <li><b>建筑主角</b>：Grand Théâtre 的柱廊、山花、绿色穹顶与跑马灯，是广场的视觉锚点。</li>
+                <li><b>垂直奇观</b>：近九米的冷杉、烟囱、老虎窗与雪顶屋面，制造仰视与纵深。</li>
+                <li><b>框景</b>：两侧联排店铺与条纹遮阳篷把视线收向广场中心。</li>
+                <li><b>灯光</b>：冷蓝月光、暖黄窗、街灯、冰场角灯、树灯、木马灯与咖啡厅招牌灯，冷暖分层。</li>
+                <li><b>印刷物</b>：店铺招牌与橱窗、咖啡厅海报与菜单、黑胶封套、乐谱、访客簿与礼盒吊牌。</li>
+              </ul>
+            </article>
+
+            <article class="note-block">
+              <h3><span>04</span> 色彩与材质</h3>
+              <p>
+                雪蓝与墨绿是雪夜小镇的底色，牛血红、古金与奶油色负责节庆的暖意；
+                石板屋顶与烟囱压住画面，窗内的琥珀光是留给行人的邀请。
+                咖啡厅内部延续同一套色板：墨绿墙纸、牛血红丝绒、胡桃木、黄铜与大理石的触感。
+              </p>
+            </article>
+
+            <article class="note-block">
+              <h3><span>05</span> Blender 建模，Three.js 实时</h3>
+              <p>
+                小镇与咖啡厅的几何、材质、灯光、招牌、海报与大部分布景在 Blender 4.5 里搭建，
+                用 Cycles 离线渲染确定质感，再导出为两个 GLB。浏览器加载同一套场景，
+                补上飘雪、炉火、真实灯光、Bloom 与推门 / 点歌 / 行走；离线渲染图与实时画面共享同一套布景。
+                木马、五位滑冰者、两幕的门扇与留声机唱片是 GLB 中的独立节点，由 Web 端实时驱动。
+                旋转木马与八匹低面数木马按参考视频的 f_053 / f_056 / f_058 重做：红绿顶棚、金六边形徽章、
+                奶油色顶锥、绿色帷幔与只属于每匹马的一根金柱；骑乘镜头藏在两匹马之间，朝广场外侧环顾。
+              </p>
+            </article>
+
+            <article class="note-block">
+              <h3><span>06</span> 推门换景</h3>
+              <p>
+                两幕之间不再用幕布或按钮切换。走到 Café Nocturne 的绿色遮阳篷下，推开那扇门，
+                镜头会跟着门扇穿过去；从咖啡厅里推开同一扇门，又回到雪夜小镇。
+                第一幕的雪夜小镇循环《Merry Christmas (Instrumental)》，点木马时换成《Cardigan》，
+                停止后再回到主题；第二幕五处座位各有一首：窗边《雪花》、炉边《City of Stars》、
+                钢琴《Merry Christmas Mr. Lawrence》、吧台《See You Again》、唱片角《许愿池的希腊少女》（国乐无双现场版）。
+                换景时音乐停下，推门之后门后的布景与歌单一起换掉。咖啡厅入口门后还放了一块雪夜街景背板，
+                让开门与推门离开的瞬间也能看到雪。
+              </p>
+            </article>
+
+            <article class="note-block note-block--sources">
+              <h3><span>07</span> 研究与参考</h3>
+              <ul class="source-list">
+                <li>
+                  <a href="https://www.vam.ac.uk/articles/the-story-of-theatre" target="_blank" rel="noreferrer">
+                    V&amp;A · The story of theatre
+                  </a>
+                  — 镜框式台口、可移动布景与十九世纪“奇观戏剧”。
+                </li>
+                <li>
+                  <a href="https://www.vam.ac.uk/articles/wiltons-music-hall-archive" target="_blank" rel="noreferrer">
+                    V&amp;A · Wilton’s Music Hall archive
+                  </a>
+                  — 维多利亚音乐厅、Mahogany Bar 与围桌听歌的观众。
+                </li>
+                <li>
+                  <a href="https://www.rbo.org.uk/ballet-essentials-the-nutcracker" target="_blank" rel="noreferrer">
+                    Royal Opera House · The Nutcracker
+                  </a>
+                  — 1892 年首演、圣诞夜与糖果王国的故事背景。
+                </li>
+                <li>
+                  <a href="https://www.vam.ac.uk/collections/theatre-performance" target="_blank" rel="noreferrer">
+                    V&amp;A · Theatre &amp; Performance collections
+                  </a>
+                  — 戏单、海报、服装与舞台设计档案。
+                </li>
+              </ul>
+              <p class="note-block__small">
+                场景中的建筑、家具、灯光、海报与纹理由项目自有的 Blender 脚本搭建与离线渲染，导出为 GLB 后由
+                Three.js 在浏览器里实时呈现；雪、炉火、门、木马、滑冰者与点歌交互为运行时动画。
+                七首录音放在 <code>public/audio/</code>，来源与版本见 README（网易云音乐五首、Bilibili 公开现场/音频两首）；
+                除界面字体与这些音乐外，不依赖外部图片、模型或音频素材。
+              </p>
+            </article>
+          </section>
+        </div>
+      </aside>
+
+      <div id="help" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="modal__card">
+          <div class="modal__head">
+            <div>
+              <p class="drawer__kicker">MODE D’EMPLOI</p>
+              <h2 class="modal__title" id="helpTitle">夜游指南</h2>
+            </div>
+            <button id="helpClose" class="icon-btn" type="button" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="help-list">
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键</span>
+              <span>在雪夜小镇与咖啡厅里走动；<kbd>Shift</kbd> 加速。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys">按住鼠标拖动</span>
+              <span>环顾四周。手指拖动亦可。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>E</kbd> / 点击门</span>
+              <span>走到咖啡厅门前，推开那扇门进入第二幕；在咖啡厅里转身推门，回到小镇。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>E</kbd> / “骑上旋转木马”</span>
+              <span>第一幕走近木马按 <kbd>E</kbd>，或点底部按钮骑上木马并播放《Cardigan》；骑乘时拖动环顾，再按 <kbd>E</kbd> 或点“下马”回到广场。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>E</kbd> / “坐下 · 起身”</span>
+              <span>第二幕走到座位旁按 <kbd>E</kbd> 坐下并开始播放；已入座时按 <kbd>E</kbd>、<kbd>R</kbd> 或点底部“起身 · 回到座位旁”站起，回到座位旁，歌曲继续。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys">点击咖啡厅座位 / 桌面 / 曲目单</span>
+              <span>走到那张座位坐下（窗边看雪、炉边看火、钢琴前、吧台前、唱片角），同时播放对应的歌；坐着时拖动鼠标可以环顾。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys">点击旋转木马 / 第一幕曲目单</span>
+              <span>点旋转木马播放《Cardigan》；再次点击正在播放的同一位置可暂停 / 继续。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>1</kbd>–<kbd>6</kbd></span>
+              <span>小镇按 <kbd>1</kbd> 点旋转木马；咖啡厅按 <kbd>2</kbd>–<kbd>6</kbd> 入座五处座位；已入座时可直接换座并换歌。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>Space</kbd></span>
+              <span>暂停 / 继续当前曲目（入座时同样可用）。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>M</kbd> / <kbd>R</kbd></span>
+              <span>静音 / 恢复声音；回到当前场景的入口视角（入座时先起身）。</span>
+            </div>
+            <div class="help-row">
+              <span class="help-row__keys"><kbd>Esc</kbd></span>
+              <span>关闭曲目单、布景手记或本说明；入座时起身。</span>
+            </div>
+          </div>
+          <p class="modal__foot">
+            换景：走到咖啡厅门前按 <kbd>E</kbd> 推门；也可以点画面中的门牌、左下角的“推门”按钮，
+            或直接点门扇。左下角按钮会带镜头回到门前，再推门穿过。<br />
+            当前为桌面体验设计；手机 / 平板可环顾、推门、点歌、入座与骑木马，行走请使用键盘。
+            第一幕未点歌时循环《Merry Christmas (Instrumental)》，点木马后让位给《Cardigan》，停止后重新响起。
+          </p>
+        </div>
+      </div>
+
+      <!-- birthday wish: shown while 许愿池的希腊少女 (records) is playing -->
+      <div id="birthday" class="birthday" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="birthdayMsg">
+        <div class="birthday__scrim" aria-hidden="true"></div>
+        <div class="birthday__card" role="document">
+          <div class="birthday__glow" aria-hidden="true"></div>
+          <div class="birthday__stars" aria-hidden="true">
+            <span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span>
+          </div>
+          <p class="birthday__kicker">A LITTLE WISH · FOR GWQ</p>
+          <div class="birthday__seal" aria-hidden="true"><span>✦</span></div>
+          <p class="birthday__eyebrow">Happy Birthday</p>
+          <p class="birthday__message" id="birthdayMsg">祝<span class="birthday__name">gwq</span>生日快乐，<br />多多感受当下的幸福吧！</p>
+          <p class="birthday__from">在《许愿池的希腊少女》响起的时候</p>
+          <button id="birthdayClose" class="birthday__close" type="button">
+            <span>收下祝福</span>
+            <span class="birthday__close-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="loading" class="loading" aria-live="polite">
+        <div class="loading__inner">
+          <span class="loading__star" aria-hidden="true">✦</span>
+          <p class="loading__name">THÉÂTRE NOCTURNE</p>
+          <p class="loading__text">正在点亮小镇的灯…</p>
+          <span class="loading__bar"><i></i></span>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
